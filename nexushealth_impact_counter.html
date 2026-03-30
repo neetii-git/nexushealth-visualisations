@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusHealth — Impact Counter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --purple:#7F77DD;--purple-deep:#534AB7;--purple-glow:rgba(127,119,221,.25);
+  --teal:#5DCAA5;--teal-deep:#0F6E56;--teal-glow:rgba(93,202,165,.18);
+  --red:#E24B4A;--red-deep:#791F1F;--red-glow:rgba(226,75,74,.15);
+  --amber:#FAC775;--amber-glow:rgba(250,199,117,.12);
+  --bg:#08080a;--surface:#0f0f13;--card-bg:#111116;
+  --border:rgba(255,255,255,.06);--border-hover:rgba(255,255,255,.12);
+  --text-primary:#eae8f3;--text-secondary:#9895a8;--text-muted:#5c5a6a;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+}
+
+html,body{
+  min-height:100vh;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;font-family:var(--font);-webkit-font-smoothing:antialiased;
+}
+
+/* ===== CONTAINER ===== */
+.wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;padding:32px;
+  max-width:680px;width:100%;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.03),0 4px 24px rgba(0,0,0,.45),0 12px 48px rgba(0,0,0,.35);
+  animation:slide-up .6s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes slide-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ambient glow */
+.wrap::before{
+  content:'';position:absolute;top:-40%;left:30%;
+  width:350px;height:350px;border-radius:50%;
+  background:radial-gradient(circle,var(--red-glow) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+.wrap::after{
+  content:'';position:absolute;top:-30%;right:10%;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,var(--teal-glow) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+.wrap>*{position:relative;z-index:1}
+
+/* ===== HEADER ===== */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.logo{
+  font-size:17px;font-weight:700;letter-spacing:.03em;
+  background:linear-gradient(135deg,var(--purple),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.badge{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-muted);background:rgba(255,255,255,.04);
+  padding:5px 14px;border-radius:20px;border:1px solid var(--border);
+}
+
+/* ===== STAT CARDS GRID ===== */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:14px;padding:20px 18px;
+  position:relative;overflow:hidden;
+  transition:all .3s ease;
+}
+.card:hover{transform:translateY(-2px);border-color:var(--border-hover)}
+
+/* subtle top accent border */
+.card::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;
+  height:2px;border-radius:0 0 2px 2px;
+  background:var(--border);transition:all .3s;
+}
+.card.red{border-color:rgba(226,75,74,.18);background:rgba(226,75,74,.03)}
+.card.red::before{background:var(--red);left:15%;right:15%}
+.card.red:hover{border-color:rgba(226,75,74,.3);box-shadow:0 4px 20px var(--red-glow)}
+
+.card.amber-card{border-color:rgba(250,199,117,.15)}
+.card.amber-card::before{background:var(--amber);left:20%;right:20%}
+.card.amber-card:hover{border-color:rgba(250,199,117,.25);box-shadow:0 4px 20px var(--amber-glow)}
+
+.c-label{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+.c-label::before{
+  content:'';width:5px;height:5px;border-radius:50%;
+  background:var(--text-muted);
+}
+.card.red .c-label::before{background:var(--red)}
+.card.amber-card .c-label::before{background:var(--amber)}
+
+.c-val{
+  font-size:32px;font-weight:800;line-height:1;margin-bottom:6px;
+  letter-spacing:-.02em;
+}
+.c-val.red{color:#f4a7a7}
+.c-val.amber{color:var(--amber)}
+.c-val.teal{color:var(--teal)}
+
+.c-sub{font-size:11px;color:var(--text-muted);line-height:1.5;font-weight:500}
+
+/* animated count entrance */
+@keyframes count-in{
+  from{opacity:0;transform:translateY(10px) scale(.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.c-val{animation:count-in .6s cubic-bezier(.4,0,.2,1) both}
+.card:nth-child(2) .c-val{animation-delay:.1s}
+.card:nth-child(3) .c-val{animation-delay:.2s}
+
+/* ===== COMPARISON BARS ===== */
+.bar-section{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+  margin-bottom:20px;
+}
+
+.bar-section-title{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:16px;
+}
+
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar-row:last-child{margin-bottom:0}
+
+.bar-label{
+  font-size:12px;font-weight:600;width:140px;flex-shrink:0;
+  display:flex;align-items:center;gap:8px;
+}
+.bar-label-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.bar-track{
+  flex:1;height:10px;
+  background:rgba(255,255,255,.04);
+  border-radius:6px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.03);
+}
+.bar-fill{
+  height:100%;border-radius:5px;
+  transition:width 1.8s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+/* shimmer on bars */
+.bar-fill::after{
+  content:'';position:absolute;top:0;left:-30%;
+  width:30%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  animation:bar-shimmer 2.5s ease-in-out infinite 2s;
+}
+@keyframes bar-shimmer{0%{left:-30%}100%{left:130%}}
+
+.bar-fill.red-bar{background:linear-gradient(90deg,#A32D2D,var(--red))}
+.bar-fill.teal-bar{background:linear-gradient(90deg,var(--teal-deep),var(--teal))}
+
+.bar-val{
+  font-size:13px;font-weight:700;width:50px;text-align:right;flex-shrink:0;
+  letter-spacing:-.01em;
+}
+
+/* ===== BOTTOM COMPARISON CARDS ===== */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+
+.b-card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+  position:relative;overflow:hidden;
+  transition:all .3s ease;
+}
+.b-card:hover{transform:translateY(-2px);border-color:var(--border-hover)}
+
+.b-card.fail{border-color:rgba(127,119,221,.15);background:rgba(127,119,221,.02)}
+.b-card.win{border-color:rgba(93,202,165,.15);background:rgba(93,202,165,.02)}
+
+.b-title{
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.b-card.fail .b-title{color:var(--red)}
+.b-card.win .b-title{color:var(--teal)}
+
+.b-title-icon{
+  width:20px;height:20px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;
+}
+.b-card.fail .b-title-icon{background:rgba(226,75,74,.1);color:var(--red)}
+.b-card.win .b-title-icon{background:rgba(93,202,165,.1);color:var(--teal)}
+
+.b-point{
+  display:flex;align-items:flex-start;gap:10px;
+  margin-bottom:10px;
+}
+.b-point:last-child{margin-bottom:0}
+
+.b-dot{
+  width:6px;height:6px;border-radius:50%;
+  flex-shrink:0;margin-top:5px;
+  position:relative;
+}
+.b-dot::after{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:1px solid currentColor;opacity:.3;
+}
+.b-card.fail .b-dot{background:var(--red);color:var(--red)}
+.b-card.win .b-dot{background:var(--teal);color:var(--teal)}
+
+.b-text{font-size:12px;line-height:1.55;font-weight:500}
+.b-card.fail .b-text{color:#c5b0b0}
+.b-card.win .b-text{color:#a1e4cb}
+
+/* ===== DIVIDER ===== */
+.divider{
+  border:none;height:1px;margin:0 0 20px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+}
+
+/* ===== DOT VISUALIZATION ===== */
+.dot-section{text-align:center;padding:8px 0}
+
+.dot-heading{
+  font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:12px;
+}
+
+.freq-dots{
+  display:flex;flex-wrap:wrap;gap:5px;
+  justify-content:center;margin-bottom:10px;
+}
+.dot-f{
+  width:9px;height:9px;border-radius:3px;
+  transition:all .3s ease;
+  cursor:default;
+}
+.dot-f:hover{transform:scale(1.5);z-index:1}
+.dot-f.red-dot{background:rgba(226,75,74,.5);box-shadow:0 0 6px rgba(226,75,74,.15)}
+.dot-f.red-dot:hover{background:var(--red);box-shadow:0 0 12px rgba(226,75,74,.3)}
+.dot-f.teal-dot{background:rgba(93,202,165,.5);box-shadow:0 0 6px rgba(93,202,165,.15)}
+.dot-f.teal-dot:hover{background:var(--teal);box-shadow:0 0 12px rgba(93,202,165,.3)}
+
+.dot-caption{
+  font-size:10.5px;color:var(--text-muted);font-weight:500;
+  margin-top:4px;
+}
+
+/* dot legend */
+.dot-legend{
+  display:flex;gap:20px;justify-content:center;margin-top:10px;
+}
+.dot-legend-item{
+  display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:500;color:var(--text-muted);
+}
+.dot-legend-swatch{width:9px;height:9px;border-radius:3px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:560px){
+  .wrap{padding:20px 16px 18px}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .bottom-row{grid-template-columns:1fr}
+  .bar-label{width:110px;font-size:11px}
+  .c-val{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="logo">NexusHealth</div>
+    <div class="badge">Impact Analysis</div>
+  </div>
+
+  <!-- ===== STAT CARDS ===== -->
+  <div class="grid">
+    <div class="card red">
+      <div class="c-label">Severity Score</div>
+      <div class="c-val red" id="sev">9/10</div>
+      <div class="c-sub">Information gaps cause<br>preventable medical errors</div>
+    </div>
+    <div class="card amber-card">
+      <div class="c-label">Error Increase</div>
+      <div class="c-val amber" id="err">+20%</div>
+      <div class="c-sub">Preventable errors when<br>records are unavailable</div>
+    </div>
+    <div class="card red">
+      <div class="c-label">Frequency Score</div>
+      <div class="c-val red" id="freq">9/10</div>
+      <div class="c-sub">Occurs daily in every ER<br>and referral clinic globally</div>
+    </div>
+  </div>
+
+  <!-- ===== COMPARISON BARS ===== -->
+  <div class="bar-section">
+    <div class="bar-section-title">Error Rate Comparison</div>
+    <div class="bar-row">
+      <span class="bar-label" style="color:#f4a7a7">
+        <span class="bar-label-dot" style="background:var(--red)"></span>
+        Without NexusHealth
+      </span>
+      <div class="bar-track"><div class="bar-fill red-bar" id="bar-bad" style="width:0%"></div></div>
+      <span class="bar-val" style="color:#f4a7a7">100%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label" style="color:var(--teal)">
+        <span class="bar-label-dot" style="background:var(--teal)"></span>
+        With NexusHealth
+      </span>
+      <div class="bar-track"><div class="bar-fill teal-bar" id="bar-good" style="width:0%"></div></div>
+      <span class="bar-val" style="color:var(--teal)">~80%</span>
+    </div>
+  </div>
+
+  <!-- ===== WHY / WHY NOT CARDS ===== -->
+  <div class="bottom-row">
+    <div class="b-card fail">
+      <div class="b-title">
+        <span class="b-title-icon">✕</span>
+        Why a national DB fails
+      </div>
+      <div class="b-point">
+        <div class="b-dot"></div>
+        <span class="b-text">HIPAA &amp; GDPR make centralised storage legally impossible</span>
+      </div>
+      <div class="b-point">
+        <div class="b-dot"></div>
+        <span class="b-text">Single point of failure — one breach exposes everyone</span>
+      </div>
+      <div class="b-point">
+        <div class="b-dot"></div>
+        <span class="b-text">Hospitals refuse to cede data ownership to a third party</span>
+      </div>
+    </div>
+    <div class="b-card win">
+      <div class="b-title">
+        <span class="b-title-icon">✓</span>
+        Why NexusHealth wins
+      </div>
+      <div class="b-point">
+        <div class="b-dot"></div>
+        <span class="b-text">HIPAA/GDPR compliant by design — zero data movement</span>
+      </div>
+      <div class="b-point">
+        <div class="b-dot"></div>
+        <span class="b-text">No honey pot — distributed architecture, nothing to steal</span>
+      </div>
+      <div class="b-point">
+        <div class="b-dot"></div>
+        <span class="b-text">Hospitals keep ownership — become data contributors, not donors</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== DOT VISUALIZATION ===== -->
+  <div class="dot-section">
+    <div class="dot-heading">ER Incidents Daily (global estimate)</div>
+    <div class="freq-dots" id="dots"></div>
+    <div class="dot-caption">Each dot ≈ 500 ER visits where records were inaccessible today</div>
+    <div class="dot-legend">
+      <div class="dot-legend-item"><div class="dot-legend-swatch" style="background:var(--red)"></div> Records unavailable</div>
+      <div class="dot-legend-item"><div class="dot-legend-swatch" style="background:var(--teal)"></div> Resolved by NexusHealth</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Animate bars on load
+setTimeout(()=>{
+  document.getElementById('bar-bad').style.width='100%';
+  document.getElementById('bar-good').style.width='80%';
+
+  // Animate dots in
+  const dots=document.getElementById('dots');
+  for(let i=0;i<40;i++){
+    const d=document.createElement('div');
+    d.className='dot-f '+(i<32?'red-dot':'teal-dot');
+    d.style.opacity='0';
+    d.style.transform='scale(0.5)';
+    d.style.transition=`opacity .3s ${i*50}ms ease,transform .3s ${i*50}ms ease`;
+    d.title=i<32?'Records unavailable':'Resolved by NexusHealth';
+    dots.appendChild(d);
+    setTimeout(()=>{d.style.opacity='1';d.style.transform='scale(1)';},i*50+100);
+  }
+},500);
+</script>
+
+</body>
+</html>
